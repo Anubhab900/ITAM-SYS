@@ -1,15 +1,11 @@
-# Django
+Lib/
+Scripts/
+Include/
+pyvenv.cfg
 __pycache__/
 *.py[cod]
-*.sqlite3
+staticfiles/
 .env
-venv/
-.venv/
-
-# React
-node_modules/
-build/
-
-# IDE
-.vscode/
-.idea/
+.env.*
+dashboard/node_modules/
+dashboard/build/

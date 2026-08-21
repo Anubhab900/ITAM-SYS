@@ -14,6 +14,7 @@ from datetime import timedelta
 from pathlib import Path
 import os
 from dotenv import load_dotenv
+import dj_database_url
 
 load_dotenv()
 
@@ -38,12 +39,12 @@ DEFAULT_FROM_EMAIL = os.getenv(
 # See https://docs.djangoproject.com/en/6.0/howto/deployment/checklist/
 
 # SECURITY WARNING: keep the secret key used in production secret!
-SECRET_KEY = 'django-insecure-$h&jzqo3gv7q@ys5-4#ntqh7d82g9(+zwr!z8wom4m35s+*x)-'
+SECRET_KEY = os.getenv("SECRET_KEY")
 
 # SECURITY WARNING: don't run with debug turned on in production!
-DEBUG = True
+DEBUG = os.getenv("DEBUG", "False").lower() == "true"
 
-ALLOWED_HOSTS = ["localhost", "127.0.0.1"]
+
 
 
 # Application definition
@@ -52,6 +53,7 @@ ALLOWED_HOSTS = ["localhost", "127.0.0.1"]
 MIDDLEWARE = [
     'corsheaders.middleware.CorsMiddleware',
     'django.middleware.security.SecurityMiddleware',
+    'whitenoise.middleware.WhiteNoiseMiddleware',
     'django.contrib.sessions.middleware.SessionMiddleware',
     'django.middleware.common.CommonMiddleware',
     'django.middleware.csrf.CsrfViewMiddleware',
@@ -82,18 +84,29 @@ TEMPLATES = [
 WSGI_APPLICATION = 'itam_dashboard.wsgi.application'
 
 CSRF_TRUSTED_ORIGINS = [
-    "http://localhost:3000",
+   
+    "https://itam-sys.vercel.app",
 ]
 
 CORS_ALLOW_ALL_ORIGINS = False
 
 CORS_ALLOWED_ORIGINS = [
-    "http://localhost:3000",
+   
+    
+    "https://itam-sys.vercel.app",
+    
+    
+    
 ]
 
 CORS_ALLOW_CREDENTIALS = True
 
-
+ALLOWED_HOSTS = [
+    
+    "ITAM-SYS-BACKND.onrender.com",
+    
+    
+]
 
 INSTALLED_APPS = [
     'django.contrib.admin',
@@ -147,15 +160,17 @@ SIMPLE_JWT = {
 # https://docs.djangoproject.com/en/6.0/ref/settings/#databases
 
 DATABASES = {
-    'default': {
-        'ENGINE': 'django.db.backends.mysql',
-        'NAME': 'itam_db',
-        'USER': 'ITAM_DB',
-        'PASSWORD': 'ITAMroot123',
-        'HOST': '127.0.0.1',
-        'PORT': '3306',
+    "default": {
+        "ENGINE": "django.db.backends.mysql",
+        "NAME": os.getenv("DATABASE_NAME"),
+        "USER": os.getenv("DATABASE_USER"),
+        "PASSWORD": os.getenv("DATABASE_PASSWORD"),
+        "HOST": os.getenv("DATABASE_HOST"),
+        "PORT": os.getenv("DATABASE_PORT", "3306"),
     }
 }
+
+
 
 DATABASE_ROUTERS = []
 
@@ -178,6 +193,11 @@ AUTH_PASSWORD_VALIDATORS = [
 ]
 
 
+SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO","https",)
+SECURE_SSL_REDIRECT = True
+SESSION_COOKIE_SECURE = True
+CSRF_COOKIE_SECURE = True
+SECURE_HSTS_SECONDS = 0
 # Internationalization
 # https://docs.djangoproject.com/en/6.0/topics/i18n/
 
@@ -194,3 +214,13 @@ USE_TZ = True
 # https://docs.djangoproject.com/en/6.0/howto/static-files/
 
 STATIC_URL = 'static/'
+STATIC_ROOT = BASE_DIR / 'staticfiles'
+
+STORAGES = {
+    "default": {
+        "BACKEND": "django.core.files.storage.FileSystemStorage",
+    },
+    "staticfiles": {
+        "BACKEND": "whitenoise.storage.CompressedManifestStaticFilesStorage",
+    },
+}
